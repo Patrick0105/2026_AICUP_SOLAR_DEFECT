@@ -1,0 +1,12 @@
+# Assembly of the submission (scripts/reproduce_final.sh) and U-Net inference/training. Python 3.12.3.
+numpy==2.4.6
+opencv-python-headless==5.0.0.93
+shapely==2.1.2
+scipy==1.17.1
+pillow==12.3.0
+scikit-learn==1.9.1
+pandas==3.0.6
+PyYAML==6.0.3
+tqdm==4.70.1
+torch==2.14.0
+timm==1.0.30

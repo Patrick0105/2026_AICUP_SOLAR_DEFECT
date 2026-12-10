@@ -1,0 +1,55 @@
+{
+ "models": {
+  "eo": "outputs/models/EO_x1_last.pt",
+  "ir": "outputs/models/IR_s0_last.pt"
+ },
+ "unet": {
+  "t_fg": 0.5,
+  "t_inner": {
+   "EO": 0.7,
+   "IR": 0.9
+  },
+  "target_side": 60.0,
+  "max_scale": 3.0,
+  "anom_stat": "mean"
+ },
+ "site": {
+  "colour_threshold": 3.0
+ },
+ "crack": {
+  "unet_threshold": 0.7,
+  "scale_rescore": {
+   "sites": [
+    "old"
+   ],
+   "trigger_below_side": 200.0,
+   "crack_side": 277.0,
+   "max_scale": 4.0,
+   "stat": "p90",
+   "threshold": 0.5
+  },
+  "keep_solar_twin": false
+ },
+ "hotspot": {
+  "new_site": {
+   "unet_threshold": 0.02,
+   "blob_min_contrast": 68.69999999999999,
+   "tiny_blob": null
+  },
+  "old_site": {
+   "unet_threshold": null,
+   "blob_min_contrast": 52.5
+  },
+  "hot_blob": {
+   "k_mad": 3.0,
+   "min_delta": 25.0,
+   "min_frac": 0.01,
+   "max_frac": 0.7
+  },
+  "keep_solar_twin": true
+ },
+ "text": {
+  "hotspot": "推測可能因內部隱裂、電性異常或局部電阻增加，導致異常發熱產生。",
+  "crack": "該模組板破損，裂縫波及內部導電結構。"
+ }
+}

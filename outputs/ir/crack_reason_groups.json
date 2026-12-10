@@ -1,0 +1,569 @@
+{
+ "_how": "python src/crack_reason_groups.py --sub outputs/BEST_submission.json",
+ "default": "模組表面出現局部破損，屬實體結構損傷。",
+ "families": {
+  "G01": "模組表面出現局部破損，屬實體結構損傷。",
+  "G04": "模組板結構破裂，電流路徑的完整性受到破壞。",
+  "G07": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。"
+ },
+ "frames": {
+  "test/EO/image/test_081.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  },
+  "test/EO/image/test_106.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  },
+  "test/EO/image/test_114.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  },
+  "test/EO/image/test_135.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  },
+  "test/EO/image/test_226.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  },
+  "test/EO/image/test_267.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  },
+  "test/EO/image/test_268.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  },
+  "test/EO/image/test_289.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  },
+  "test/EO/image/test_386.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  },
+  "test/EO/image/test_430.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  },
+  "test/EO/image/test_458.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  },
+  "test/EO/image/test_517.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  },
+  "test/EO/image/test_523.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  },
+  "test/EO/image/test_528.jpg": {
+   "reason": "模組表面出現明顯裂紋，推測為外部物理衝擊所造成。",
+   "family": "G07"
+  }
+ },
+ "boxes": [
+  {
+   "frame": "test/EO/image/test_027.jpg",
+   "family": "G01",
+   "margin": 0.4158,
+   "scores": {
+    "G01": 1.1283,
+    "G04": 0.7125,
+    "G07": 0.3343
+   }
+  },
+  {
+   "frame": "test/EO/image/test_031.jpg",
+   "family": "G01",
+   "margin": 0.293,
+   "scores": {
+    "G01": 1.0377,
+    "G04": 0.7447,
+    "G07": 0.3353
+   }
+  },
+  {
+   "frame": "test/EO/image/test_032.jpg",
+   "family": "G01",
+   "margin": 0.2879,
+   "scores": {
+    "G01": 1.0744,
+    "G04": 0.7865,
+    "G07": 0.3485
+   }
+  },
+  {
+   "frame": "test/EO/image/test_049.jpg",
+   "family": "G01",
+   "margin": 0.2944,
+   "scores": {
+    "G01": 0.9591,
+    "G04": 0.6647,
+    "G07": 0.2066
+   }
+  },
+  {
+   "frame": "test/EO/image/test_081.jpg",
+   "family": "G07",
+   "margin": 0.6378,
+   "scores": {
+    "G01": 0.7089,
+    "G04": 0.9133,
+    "G07": 1.5511
+   }
+  },
+  {
+   "frame": "test/EO/image/test_106.jpg",
+   "family": "G07",
+   "margin": 0.6483,
+   "scores": {
+    "G01": 0.6305,
+    "G04": 0.958,
+    "G07": 1.6063
+   }
+  },
+  {
+   "frame": "test/EO/image/test_114.jpg",
+   "family": "G07",
+   "margin": 0.6469,
+   "scores": {
+    "G01": 0.6203,
+    "G04": 0.9283,
+    "G07": 1.5752
+   }
+  },
+  {
+   "frame": "test/EO/image/test_116.jpg",
+   "family": "G01",
+   "margin": 0.3541,
+   "scores": {
+    "G01": 1.0149,
+    "G04": 0.6608,
+    "G07": 0.2698
+   }
+  },
+  {
+   "frame": "test/EO/image/test_121.jpg",
+   "family": "G01",
+   "margin": 0.3488,
+   "scores": {
+    "G01": 1.1994,
+    "G04": 0.8507,
+    "G07": 0.3481
+   }
+  },
+  {
+   "frame": "test/EO/image/test_133.jpg",
+   "family": "G01",
+   "margin": 0.3557,
+   "scores": {
+    "G01": 1.1065,
+    "G04": 0.7508,
+    "G07": 0.3931
+   }
+  },
+  {
+   "frame": "test/EO/image/test_135.jpg",
+   "family": "G07",
+   "margin": 0.6612,
+   "scores": {
+    "G01": 0.6688,
+    "G04": 0.9201,
+    "G07": 1.5814
+   }
+  },
+  {
+   "frame": "test/EO/image/test_162.jpg",
+   "family": "G01",
+   "margin": 0.3375,
+   "scores": {
+    "G01": 1.0308,
+    "G04": 0.6932,
+    "G07": 0.3496
+   }
+  },
+  {
+   "frame": "test/EO/image/test_163.jpg",
+   "family": "G01",
+   "margin": 0.4416,
+   "scores": {
+    "G01": 1.1021,
+    "G04": 0.6606,
+    "G07": 0.277
+   }
+  },
+  {
+   "frame": "test/EO/image/test_181.jpg",
+   "family": "G01",
+   "margin": 0.2609,
+   "scores": {
+    "G01": 1.0243,
+    "G04": 0.7634,
+    "G07": 0.3368
+   }
+  },
+  {
+   "frame": "test/EO/image/test_192.jpg",
+   "family": "G01",
+   "margin": 0.104,
+   "scores": {
+    "G01": 1.1392,
+    "G04": 1.0352,
+    "G07": 0.3541
+   }
+  },
+  {
+   "frame": "test/EO/image/test_226.jpg",
+   "family": "G07",
+   "margin": 0.5422,
+   "scores": {
+    "G01": 0.6346,
+    "G04": 0.8198,
+    "G07": 1.3621
+   }
+  },
+  {
+   "frame": "test/EO/image/test_264.jpg",
+   "family": "G01",
+   "margin": 0.1553,
+   "scores": {
+    "G01": 1.1817,
+    "G04": 1.0264,
+    "G07": 0.4063
+   }
+  },
+  {
+   "frame": "test/EO/image/test_267.jpg",
+   "family": "G07",
+   "margin": 0.5635,
+   "scores": {
+    "G01": 0.6763,
+    "G04": 0.8503,
+    "G07": 1.4138
+   }
+  },
+  {
+   "frame": "test/EO/image/test_268.jpg",
+   "family": "G07",
+   "margin": 0.6806,
+   "scores": {
+    "G01": 0.66,
+    "G04": 0.945,
+    "G07": 1.6256
+   }
+  },
+  {
+   "frame": "test/EO/image/test_279.jpg",
+   "family": "G01",
+   "margin": 0.4281,
+   "scores": {
+    "G01": 1.1295,
+    "G04": 0.7014,
+    "G07": 0.3413
+   }
+  },
+  {
+   "frame": "test/EO/image/test_289.jpg",
+   "family": "G07",
+   "margin": 0.67,
+   "scores": {
+    "G01": 0.5645,
+    "G04": 0.7963,
+    "G07": 1.4664
+   }
+  },
+  {
+   "frame": "test/EO/image/test_297.jpg",
+   "family": "G01",
+   "margin": 0.4092,
+   "scores": {
+    "G01": 1.1163,
+    "G04": 0.7071,
+    "G07": 0.3359
+   }
+  },
+  {
+   "frame": "test/EO/image/test_315.jpg",
+   "family": "G01",
+   "margin": 0.2193,
+   "scores": {
+    "G01": 1.0763,
+    "G04": 0.857,
+    "G07": 0.3185
+   }
+  },
+  {
+   "frame": "test/EO/image/test_341.jpg",
+   "family": "G01",
+   "margin": 0.3218,
+   "scores": {
+    "G01": 1.1442,
+    "G04": 0.8224,
+    "G07": 0.3641
+   }
+  },
+  {
+   "frame": "test/EO/image/test_346.jpg",
+   "family": "G01",
+   "margin": 0.3667,
+   "scores": {
+    "G01": 1.0726,
+    "G04": 0.7058,
+    "G07": 0.3469
+   }
+  },
+  {
+   "frame": "test/EO/image/test_354.jpg",
+   "family": "G01",
+   "margin": 0.3812,
+   "scores": {
+    "G01": 1.1053,
+    "G04": 0.724,
+    "G07": 0.3063
+   }
+  },
+  {
+   "frame": "test/EO/image/test_363.jpg",
+   "family": "G01",
+   "margin": 0.4374,
+   "scores": {
+    "G01": 1.0808,
+    "G04": 0.6433,
+    "G07": 0.25
+   }
+  },
+  {
+   "frame": "test/EO/image/test_382.jpg",
+   "family": "G01",
+   "margin": 0.3642,
+   "scores": {
+    "G01": 1.1993,
+    "G04": 0.8351,
+    "G07": 0.4132
+   }
+  },
+  {
+   "frame": "test/EO/image/test_386.jpg",
+   "family": "G07",
+   "margin": 0.8208,
+   "scores": {
+    "G01": 0.604,
+    "G04": 0.8328,
+    "G07": 1.6536
+   }
+  },
+  {
+   "frame": "test/EO/image/test_420.jpg",
+   "family": "G01",
+   "margin": 0.2195,
+   "scores": {
+    "G01": 1.0135,
+    "G04": 0.794,
+    "G07": 0.3259
+   }
+  },
+  {
+   "frame": "test/EO/image/test_424.jpg",
+   "family": "G01",
+   "margin": 0.3771,
+   "scores": {
+    "G01": 1.1285,
+    "G04": 0.7514,
+    "G07": 0.3299
+   }
+  },
+  {
+   "frame": "test/EO/image/test_430.jpg",
+   "family": "G07",
+   "margin": 0.6846,
+   "scores": {
+    "G01": 0.6435,
+    "G04": 0.7204,
+    "G07": 1.405
+   }
+  },
+  {
+   "frame": "test/EO/image/test_435.jpg",
+   "family": "G01",
+   "margin": 0.191,
+   "scores": {
+    "G01": 0.9742,
+    "G04": 0.7833,
+    "G07": 0.3116
+   }
+  },
+  {
+   "frame": "test/EO/image/test_442.jpg",
+   "family": "G01",
+   "margin": 0.2851,
+   "scores": {
+    "G01": 1.0744,
+    "G04": 0.7893,
+    "G07": 0.3535
+   }
+  },
+  {
+   "frame": "test/EO/image/test_457.jpg",
+   "family": "G01",
+   "margin": 0.3919,
+   "scores": {
+    "G01": 1.2747,
+    "G04": 0.8828,
+    "G07": 0.3029
+   }
+  },
+  {
+   "frame": "test/EO/image/test_458.jpg",
+   "family": "G07",
+   "margin": 0.7982,
+   "scores": {
+    "G01": 0.5972,
+    "G04": 0.9413,
+    "G07": 1.7396
+   }
+  },
+  {
+   "frame": "test/EO/image/test_471.jpg",
+   "family": "G01",
+   "margin": 0.248,
+   "scores": {
+    "G01": 1.1054,
+    "G04": 0.8574,
+    "G07": 0.3216
+   }
+  },
+  {
+   "frame": "test/EO/image/test_497.jpg",
+   "family": "G01",
+   "margin": 0.0902,
+   "scores": {
+    "G01": 0.8553,
+    "G04": 0.7651,
+    "G07": 0.0246
+   }
+  },
+  {
+   "frame": "test/EO/image/test_512.jpg",
+   "family": "G01",
+   "margin": 0.3116,
+   "scores": {
+    "G01": 1.1808,
+    "G04": 0.8691,
+    "G07": 0.4268
+   }
+  },
+  {
+   "frame": "test/EO/image/test_517.jpg",
+   "family": "G07",
+   "margin": 0.5799,
+   "scores": {
+    "G01": 0.7369,
+    "G04": 0.7572,
+    "G07": 1.3371
+   }
+  },
+  {
+   "frame": "test/EO/image/test_519.jpg",
+   "family": "G01",
+   "margin": 0.4377,
+   "scores": {
+    "G01": 1.1252,
+    "G04": 0.6874,
+    "G07": 0.2887
+   }
+  },
+  {
+   "frame": "test/EO/image/test_523.jpg",
+   "family": "G07",
+   "margin": 0.6411,
+   "scores": {
+    "G01": 0.6973,
+    "G04": 0.9146,
+    "G07": 1.5557
+   }
+  },
+  {
+   "frame": "test/EO/image/test_528.jpg",
+   "family": "G07",
+   "margin": 0.6485,
+   "scores": {
+    "G01": 0.7148,
+    "G04": 0.8603,
+    "G07": 1.5088
+   }
+  },
+  {
+   "frame": "test/EO/image/test_546.jpg",
+   "family": "G01",
+   "margin": 0.1163,
+   "scores": {
+    "G01": 1.0347,
+    "G04": 0.9184,
+    "G07": 0.5623
+   }
+  },
+  {
+   "frame": "test/EO/image/test_554.jpg",
+   "family": "G01",
+   "margin": 0.2765,
+   "scores": {
+    "G01": 1.1036,
+    "G04": 0.8271,
+    "G07": 0.4029
+   }
+  },
+  {
+   "frame": "test/EO/image/test_581.jpg",
+   "family": "G01",
+   "margin": 0.2884,
+   "scores": {
+    "G01": 1.0392,
+    "G04": 0.7507,
+    "G07": 0.3917
+   }
+  },
+  {
+   "frame": "test/EO/image/test_605.jpg",
+   "family": "G01",
+   "margin": 0.2163,
+   "scores": {
+    "G01": 1.0407,
+    "G04": 0.8244,
+    "G07": 0.3444
+   }
+  },
+  {
+   "frame": "test/EO/image/test_635.jpg",
+   "family": "G01",
+   "margin": 0.1588,
+   "scores": {
+    "G01": 1.021,
+    "G04": 0.8622,
+    "G07": 0.2963
+   }
+  },
+  {
+   "frame": "test/EO/image/test_662.jpg",
+   "family": "G01",
+   "margin": 0.2617,
+   "scores": {
+    "G01": 1.0154,
+    "G04": 0.7537,
+    "G07": 0.281
+   }
+  },
+  {
+   "frame": "test/EO/image/test_668.jpg",
+   "family": "G01",
+   "margin": 0.0064,
+   "scores": {
+    "G01": 0.9517,
+    "G04": 0.9453,
+    "G07": 0.4206
+   }
+  }
+ ]
+}

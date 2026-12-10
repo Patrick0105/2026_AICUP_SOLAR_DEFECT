@@ -1,0 +1,16 @@
+9_16_train_set
+9_30_test_set
+test_set
+external/
+weights/
+runs/
+outputs/models/
+outputs/rebuild/
+outputs/work/
+outputs/final_submission.json
+outputs/unet_cache_rerun.json
+outputs/stage1_submission.json
+__pycache__/
+*.pyc
+.venv*/
+downloads/

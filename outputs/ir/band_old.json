@@ -1,0 +1,329 @@
+{
+ "_how": "python src/band_modules.py (site old, score 30.0, loose 20.0 with p >= 0.05, uni 0.6, sharp 0.6)",
+ "views": [
+  {
+   "k": "test/IR/image/test_129.jpg",
+   "i": 13,
+   "p": 0.9501,
+   "score": 37.4,
+   "uni": 0.9135,
+   "sharp": 0.7558,
+   "pos": 0.3,
+   "axis": 1
+  },
+  {
+   "k": "test/IR/image/test_129.jpg",
+   "i": 19,
+   "p": 0.9763,
+   "score": 36.2,
+   "uni": 0.943,
+   "sharp": 0.6591,
+   "pos": 0.7,
+   "axis": 1
+  },
+  {
+   "k": "test/IR/image/test_136.jpg",
+   "i": 0,
+   "p": 0.7626,
+   "score": 20.7,
+   "uni": 0.9349,
+   "sharp": 0.6452,
+   "pos": 0.275,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_147.jpg",
+   "i": 2,
+   "p": 0.7898,
+   "score": 29.0,
+   "uni": 0.9683,
+   "sharp": 0.6818,
+   "pos": 0.75,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_147.jpg",
+   "i": 6,
+   "p": 0.3137,
+   "score": 40.1,
+   "uni": 0.9784,
+   "sharp": 0.66,
+   "pos": 0.275,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_184.jpg",
+   "i": 3,
+   "p": 0.2513,
+   "score": 24.9,
+   "uni": 0.9394,
+   "sharp": 0.6133,
+   "pos": 0.275,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_205.jpg",
+   "i": 2,
+   "p": 0.8748,
+   "score": 30.0,
+   "uni": 0.9726,
+   "sharp": 0.6703,
+   "pos": 0.75,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_205.jpg",
+   "i": 7,
+   "p": 0.3537,
+   "score": 40.6,
+   "uni": 0.9741,
+   "sharp": 0.8039,
+   "pos": 0.325,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_225.jpg",
+   "i": 5,
+   "p": 0.3609,
+   "score": 43.4,
+   "uni": 0.9614,
+   "sharp": 0.7407,
+   "pos": 0.275,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_255.jpg",
+   "i": 10,
+   "p": 0.9726,
+   "score": 36.25,
+   "uni": 0.9021,
+   "sharp": 0.7317,
+   "pos": 0.25,
+   "axis": 1
+  },
+  {
+   "k": "test/IR/image/test_331.jpg",
+   "i": 2,
+   "p": 0.7838,
+   "score": 30.0,
+   "uni": 0.9555,
+   "sharp": 0.6557,
+   "pos": 0.75,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_331.jpg",
+   "i": 7,
+   "p": 0.5215,
+   "score": 39.9,
+   "uni": 0.9795,
+   "sharp": 0.7761,
+   "pos": 0.3,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_342.jpg",
+   "i": 2,
+   "p": 0.9287,
+   "score": 27.05,
+   "uni": 0.9542,
+   "sharp": 0.7229,
+   "pos": 0.7,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_444.jpg",
+   "i": 13,
+   "p": 0.9349,
+   "score": 39.4,
+   "uni": 0.8894,
+   "sharp": 0.7191,
+   "pos": 0.275,
+   "axis": 1
+  },
+  {
+   "k": "test/IR/image/test_444.jpg",
+   "i": 19,
+   "p": 0.9755,
+   "score": 37.0,
+   "uni": 0.9559,
+   "sharp": 0.7079,
+   "pos": 0.675,
+   "axis": 1
+  },
+  {
+   "k": "test/IR/image/test_480.jpg",
+   "i": 10,
+   "p": 0.9739,
+   "score": 29.2,
+   "uni": 0.9635,
+   "sharp": 0.7368,
+   "pos": 0.675,
+   "axis": 1
+  },
+  {
+   "k": "test/IR/image/test_577.jpg",
+   "i": 2,
+   "p": 0.8927,
+   "score": 33.25,
+   "uni": 0.9634,
+   "sharp": 0.6561,
+   "pos": 0.75,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_577.jpg",
+   "i": 7,
+   "p": 0.4562,
+   "score": 45.3,
+   "uni": 0.9837,
+   "sharp": 0.6667,
+   "pos": 0.275,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_612.jpg",
+   "i": 2,
+   "p": 0.973,
+   "score": 41.9,
+   "uni": 0.947,
+   "sharp": 0.6087,
+   "pos": 0.775,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_612.jpg",
+   "i": 5,
+   "p": 0.4727,
+   "score": 40.0,
+   "uni": 0.9704,
+   "sharp": 0.7115,
+   "pos": 0.25,
+   "axis": 0
+  },
+  {
+   "k": "test/IR/image/test_667.jpg",
+   "i": 13,
+   "p": 0.9381,
+   "score": 39.8,
+   "uni": 0.9391,
+   "sharp": 0.7416,
+   "pos": 0.3,
+   "axis": 1
+  },
+  {
+   "k": "test/IR/image/test_667.jpg",
+   "i": 19,
+   "p": 0.9737,
+   "score": 36.65,
+   "uni": 0.9391,
+   "sharp": 0.6742,
+   "pos": 0.7,
+   "axis": 1
+  },
+  {
+   "k": "test/IR/image/test_683.jpg",
+   "i": 7,
+   "p": 0.5496,
+   "score": 43.75,
+   "uni": 0.974,
+   "sharp": 0.7961,
+   "pos": 0.3,
+   "axis": 0
+  }
+ ],
+ "add": [
+  [
+   "test/IR/image/test_129.jpg",
+   13
+  ],
+  [
+   "test/IR/image/test_129.jpg",
+   19
+  ],
+  [
+   "test/IR/image/test_136.jpg",
+   0
+  ],
+  [
+   "test/IR/image/test_147.jpg",
+   2
+  ],
+  [
+   "test/IR/image/test_147.jpg",
+   6
+  ],
+  [
+   "test/IR/image/test_184.jpg",
+   3
+  ],
+  [
+   "test/IR/image/test_205.jpg",
+   2
+  ],
+  [
+   "test/IR/image/test_205.jpg",
+   7
+  ],
+  [
+   "test/IR/image/test_225.jpg",
+   5
+  ],
+  [
+   "test/IR/image/test_255.jpg",
+   10
+  ],
+  [
+   "test/IR/image/test_331.jpg",
+   2
+  ],
+  [
+   "test/IR/image/test_331.jpg",
+   7
+  ],
+  [
+   "test/IR/image/test_342.jpg",
+   2
+  ],
+  [
+   "test/IR/image/test_444.jpg",
+   13
+  ],
+  [
+   "test/IR/image/test_444.jpg",
+   19
+  ],
+  [
+   "test/IR/image/test_480.jpg",
+   10
+  ],
+  [
+   "test/IR/image/test_577.jpg",
+   2
+  ],
+  [
+   "test/IR/image/test_577.jpg",
+   7
+  ],
+  [
+   "test/IR/image/test_612.jpg",
+   2
+  ],
+  [
+   "test/IR/image/test_612.jpg",
+   5
+  ],
+  [
+   "test/IR/image/test_667.jpg",
+   13
+  ],
+  [
+   "test/IR/image/test_667.jpg",
+   19
+  ],
+  [
+   "test/IR/image/test_683.jpg",
+   7
+  ]
+ ]
+}

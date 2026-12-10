@@ -1,0 +1,1159 @@
+{
+ "models": {
+  "eo": "outputs/models/EO_x1_last.pt",
+  "ir": "outputs/models/IR_s0_last.pt"
+ },
+ "unet": {
+  "t_fg": 0.5,
+  "t_inner": {
+   "EO": 0.7,
+   "IR": 0.9
+  },
+  "target_side": 60.0,
+  "max_scale": 3.0,
+  "anom_stat": "mean"
+ },
+ "site": {
+  "colour_threshold": 3.0
+ },
+ "crack": {
+  "unet_threshold": 0.7,
+  "scale_rescore": {
+   "sites": [
+    "old"
+   ],
+   "trigger_below_side": 200.0,
+   "crack_side": 277.0,
+   "max_scale": 4.0,
+   "stat": "p90",
+   "threshold": 0.5
+  },
+  "keep_solar_twin": false,
+  "siblings": "outputs/ir/crack_siblings.json"
+ },
+ "hotspot": {
+  "new_site": {
+   "unet_threshold": 0.02,
+   "blob_min_contrast": 68.69999999999999,
+   "tiny_blob": null,
+   "sat_dot": {
+    "sat": 245,
+    "ring": 3,
+    "max_frac": 0.08,
+    "min_contrast": 25.0,
+    "skip_top_cy": 0.2,
+    "no_twin_band": null,
+    "right_band": {
+     "min_contrast": 20.0,
+     "min_cx": 0.7
+    },
+    "top_right_cx": 0.7,
+    "crowded_band": {
+     "min_flags": 8,
+     "right_min_contrast": 15.0,
+     "mid_min_contrast": 20.0
+    },
+    "skip_zone": {
+     "cx": [
+      0.3,
+      0.7
+     ],
+     "cy_min": 0.8
+    }
+   },
+   "no_twin_top_dot": null,
+   "blob_requires_dot": true,
+   "unet_requires_dot": true,
+   "rarity_drop": {
+    "path": "outputs/ir/module_rarity_new.npz",
+    "max_rank": 0.8
+   },
+   "no_twin_rarity": {
+    "path": "outputs/ir/module_rarity_new.npz",
+    "min_rank": 0.9
+   },
+   "rarity_add_dots": {
+    "path": "outputs/ir/module_rarity_new.npz",
+    "min_rank": 0.9,
+    "min_cx": 0.7
+   },
+   "llp_select": [
+    {
+     "path": "outputs/ir/llp_hotspot_1020.json",
+     "drop": true,
+     "add": true,
+     "add_no_solar": true
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_1021c.json",
+     "drop": false,
+     "add": true,
+     "add_solar": "twin"
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_1021c.json",
+     "add_key": "near_add",
+     "drop": false,
+     "add": true,
+     "add_solar": "twin"
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_1027.json",
+     "drop": false,
+     "add": true,
+     "add_solar": "twin"
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_minority_1115.json",
+     "drop": true,
+     "drop_solar": "panel"
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_views_1116.json",
+     "add": true,
+     "add_solar": "twin"
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_direct_1117.json",
+     "drop": true,
+     "drop_solar": "keep"
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_direct_1117b.json",
+     "drop": true,
+     "drop_solar": "keep"
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_white_1118b.json",
+     "drop": true,
+     "add": false,
+     "drop_solar": "keep"
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_pvf_1121c.json",
+     "drop": true,
+     "add": false,
+     "drop_solar": "panel"
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_rerank_1202.json",
+     "drop": true,
+     "drop_solar": "keep"
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_rerank_add_1202.json",
+     "drop": false,
+     "add": true,
+     "add_solar": "twin"
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_rerank_1203a.json",
+     "drop": true,
+     "drop_solar": "keep"
+    }
+   ],
+   "twin_lists": [
+    {
+     "path": "outputs/ir/twins_1021b.json",
+     "list": "measured",
+     "twin": true
+    },
+    {
+     "path": "outputs/ir/siblings_1022.json",
+     "list": "twin_measure",
+     "twin": true
+    },
+    {
+     "path": "outputs/ir/twins_minority_1115.json",
+     "list": "hedged_majority",
+     "twin": false
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_recal_1116.json",
+     "list": "low_bare",
+     "twin": true
+    },
+    {
+     "path": "outputs/ir/twins_direct_1117.json",
+     "list": "minority_bare",
+     "twin": true
+    },
+    {
+     "path": "outputs/ir/twins_white_1118.json",
+     "list": "low_bare",
+     "twin": true
+    },
+    {
+     "path": "outputs/ir/llp_hotspot_rerank_add_1202.json",
+     "list": "add_twin",
+     "twin": true
+    }
+   ]
+  },
+  "old_site": {
+   "unet_threshold": null,
+   "blob_min_contrast": 52.5,
+   "skip_frames_mod": {
+    "mod": 3,
+    "rem": 0
+   },
+   "frame_topk": {
+    "probs": "outputs/ir/ism_probs_test.json",
+    "top": 0,
+    "keep": "lowest",
+    "no_twin": false
+   },
+   "cls_add": {
+    "probs": "outputs/ir/hot_cls_test.json",
+    "min_p": 0.47,
+    "skip": "outputs/ir/old_hot_groups.json",
+    "add": "outputs/ir/band_old.json"
+   }
+  },
+  "hot_blob": {
+   "k_mad": 3.0,
+   "min_delta": 25.0,
+   "min_frac": 0.01,
+   "max_frac": 0.7
+  },
+  "keep_solar_twin": true
+ },
+ "text": {
+  "hotspot": "推測可能旁路二極體導通/異常或部分電池串工作異常。推測可能因內部隱裂、電性異常或局部電阻增加，導致異常發熱產生。",
+  "crack": "模組表面出現局部破損，屬實體結構損傷。",
+  "crack_by_frame": "outputs/ir/crack_reason_groups.json"
+ },
+ "quad_scale": {
+  "old": {
+   "EO": 0.989,
+   "IR": 1.008,
+   "labels": [
+    "crack",
+    "hotspot"
+   ],
+   "by_label": {
+    "solar_panel": {
+     "EO": 0.99,
+     "IR": 0.99792
+    }
+   }
+  },
+  "new": {
+   "EO": 0.995,
+   "IR": 1.0,
+   "by_label": {
+    "hotspot": {
+     "IR": 0.993
+    }
+   }
+  }
+ },
+ "solar_measure": {
+  "probs": "outputs/ir/hot_cls_test.json",
+  "sites": [
+   "old"
+  ],
+  "min_p": 0.47,
+  "skip": "outputs/ir/old_hot_groups.json",
+  "add": "outputs/ir/band_old.json"
+ },
+ "tta_quads": [
+  {
+   "path": "outputs/ir/style/avg_base11nm_style48_y6r12d18e16x6d19x6t56q6f25x6f32x6_p4x4b_26xb_11lhr3b4_r_rect_quads_test_IR_new.json",
+   "modalities": [
+    "IR"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "hotspot"
+   ],
+   "rescale": {
+    "new": {
+     "IR": 1.0178
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_base11_style3_r_rect_quads_test_IR_new.json",
+   "modalities": [
+    "IR"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "hotspot"
+   ],
+   "rescale": {
+    "new": {
+     "IR": 1.0112
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_yfsa3_mfsa2_ofsa3_rd3_r_rect_quads_test_IR_new.json",
+   "modalities": [
+    "IR"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "hotspot"
+   ],
+   "rescale": {
+    "new": {
+     "IR": 1.0093
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg5_old_hot_quads_test_IR.json",
+   "modalities": [
+    "IR"
+   ],
+   "sites": [
+    "old"
+   ],
+   "labels": [
+    "hotspot"
+   ],
+   "rescale": {
+    "old": {
+     "IR": 0.9916
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg3_quads_test_IR_old.json",
+   "modalities": [
+    "IR"
+   ],
+   "sites": [
+    "old"
+   ],
+   "labels": [
+    "hotspot"
+   ]
+  },
+  {
+   "path": "outputs/ir/avg_rect_quads_test_IR.json",
+   "modalities": [
+    "IR"
+   ],
+   "sites": [
+    "new",
+    "old"
+   ],
+   "labels": [
+    "hotspot"
+   ],
+   "rescale": {
+    "new": {
+     "IR": 1.006
+    },
+    "old": {
+     "IR": 1.0006
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/tta_quads_test_best.json",
+   "modalities": [
+    "IR"
+   ],
+   "sites": [
+    "new",
+    "old"
+   ],
+   "labels": [
+    "hotspot"
+   ]
+  },
+  {
+   "path": "outputs/ir/avg3_quads_test_IR_old.json",
+   "modalities": [
+    "IR"
+   ],
+   "sites": [
+    "old"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "old": {
+     "IR": 1.0101
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_2lines_obbfsa_quads_test_EO_old.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "old"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "old": {
+     "EO": 1.0142
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_obb_quads_test_EO_old.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "old"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "old": {
+     "EO": 1.0106
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_quads_test_EO.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "old"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "old": {
+     "EO": 1.0126
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_allB_solar_r6d12e16x6d19x12t6d22x12f25x6_11lhr3b4_rect_quads_test_IR_new.json",
+   "modalities": [
+    "IR"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "new": {
+     "IR": 1.0197
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg4_2yolo_rect_quads_test_IR_new.json",
+   "modalities": [
+    "IR"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "new": {
+     "IR": 1.0083
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_rect_quads_test_IR.json",
+   "modalities": [
+    "IR"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "new": {
+     "IR": 1.0066
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_eo9nr_pe8_pm4m2_por1216_de4_rect_quads_test_EO_new.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "new": {
+     "EO": 0.9969
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_obbfsa1_meofsa5_rect_quads_test_EO_new.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "new": {
+     "EO": 0.9992
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_obb1_mrcnneo6x2_rect_quads_test_EO_new.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "new": {
+     "EO": 1.0
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/meofsa_only_rect_quads_test_EO_new.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "new": {
+     "EO": 0.9994
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/mrcnneo6_only_rect_quads_test_EO_new.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "new": {
+     "EO": 0.9997
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_unet_obbens3x2_rect_quads_test_EO_new.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "new": {
+     "EO": 1.0009
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_obb_rect_quads_test_EO_new.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "new": {
+     "EO": 1.0002
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_rect_quads_test_EO.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "new"
+   ],
+   "labels": [
+    "solar_panel"
+   ],
+   "rescale": {
+    "new": {
+     "EO": 1.0042
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_2lines_obbfa_quads_test_EO_old.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "old"
+   ],
+   "labels": [
+    "crack"
+   ],
+   "rescale": {
+    "old": {
+     "EO": 1.0097
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_obb_quads_test_EO_old.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "old"
+   ],
+   "labels": [
+    "crack"
+   ],
+   "rescale": {
+    "old": {
+     "EO": 1.0073
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/avg_quads_test_EO.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "old"
+   ],
+   "labels": [
+    "crack"
+   ],
+   "rescale": {
+    "old": {
+     "EO": 1.0015
+    }
+   }
+  },
+  {
+   "path": "outputs/ir/lines_quads_test_EO.json",
+   "modalities": [
+    "EO"
+   ],
+   "sites": [
+    "old"
+   ],
+   "labels": [
+    "crack"
+   ],
+   "rescale": {
+    "old": {
+     "EO": 1.0157
+    }
+   }
+  }
+ ],
+ "yolo_split": {
+  "path": "outputs/ir/yolo_quads_test_raw_full.json",
+  "modalities": [
+   "IR"
+  ],
+  "sites": [
+   "old",
+   "new"
+  ],
+  "nms": 0.3,
+  "rescale": {
+   "old": {
+    "IR": 1.004
+   },
+   "new": {
+    "IR": 1.0123
+   }
+  },
+  "lattice": true,
+  "snap": 0.5,
+  "min_rel": 0.4,
+  "hot": {
+   "probs": "outputs/ir/hot_cls_split_full.json",
+   "min_p": 0.47,
+   "twin": false
+  },
+  "average": {
+   "dumps": {
+    "mrcnn_v1": "outputs/ir/mrcnn_v1_quads_test_IR.json",
+    "obb": "outputs/ir/yolo_obb_test_IR.json",
+    "rtdetr": "outputs/ir/rtdetr/test.json",
+    "yolo11x": "outputs/ir/yolo_quads_test_raw_11x_plain_s0.json",
+    "dfine1920": "outputs/ir/style/old_dfine_style_x1920_fa.json",
+    "dfine1920b": "outputs/ir/style/old_dfine_style_x1920_fa.json"
+   },
+   "sites": [
+    "old"
+   ],
+   "min_iou": 0.7
+  }
+ },
+ "quad_shift": {
+  "new": {
+   "IR": {
+    "hotspot": [
+     0.0943,
+     -0.0083,
+     1.00048,
+     1.001996
+    ],
+    "solar_panel": [
+     0.141,
+     -0.0032,
+     0.996112,
+     0.996916
+    ]
+   },
+   "EO": {
+    "solar_panel": [
+     0.0,
+     0.0,
+     0.99,
+     1.0
+    ]
+   }
+  },
+  "old": {
+   "EO": {
+    "crack": [
+     0.21,
+     0.19,
+     0.9974,
+     1.0018
+    ],
+    "solar_panel": [
+     0.24,
+     0.25
+    ],
+    "crack_big": {
+     "min_w": 250,
+     "shift": [
+      0.59,
+      0.49,
+      0.9958,
+      0.9974
+     ]
+    },
+    "solar_panel_inset": [
+     0.95,
+     0.6
+    ]
+   }
+  }
+ },
+ "edge_snap": {
+  "groups": [
+   {
+    "labels": [
+     "solar_panel"
+    ],
+    "sites": [
+     "old"
+    ],
+    "modalities": [
+     "IR"
+    ],
+    "alpha": 0.75,
+    "offsets": {
+     "L": -0.098344759418724,
+     "T": -0.02181382929356179,
+     "R": 0.23181348448451755,
+     "B": 0.3994200723969119
+    }
+   },
+   {
+    "labels": [
+     "solar_panel"
+    ],
+    "sites": [
+     "new"
+    ],
+    "modalities": [
+     "EO"
+    ],
+    "alpha": 0.75
+   },
+   {
+    "labels": [
+     "solar_panel"
+    ],
+    "sites": [
+     "old"
+    ],
+    "modalities": [
+     "EO"
+    ],
+    "alpha": 0.75
+   },
+   {
+    "labels": [
+     "crack"
+    ],
+    "sites": [
+     "old"
+    ],
+    "modalities": [
+     "EO"
+    ],
+    "alpha": 1.0,
+    "deadband": 0.7,
+    "max_w": 250
+   }
+  ]
+ },
+ "clip_to_image": true,
+ "instance_split": {
+  "groups": [
+   {
+    "sites": [
+     "old",
+     "new"
+    ],
+    "modalities": [
+     "EO"
+    ],
+    "sources": [
+     "outputs/ir/yolo_obb_test_EO.json",
+     "outputs/ir/mrcnn_eo_v1_quads_test_EO.json"
+    ]
+   },
+   {
+    "sites": [
+     "old"
+    ],
+    "modalities": [
+     "IR"
+    ],
+    "sources": [
+     "outputs/ir/yolo_quads_test_raw_11l.json",
+     "outputs/ir/mrcnn_v1_quads_test_IR.json"
+    ]
+   }
+  ]
+ },
+ "frame_snap": {
+  "groups": [
+   {
+    "labels": [
+     "solar_panel"
+    ],
+    "sites": [
+     "old",
+     "new"
+    ],
+    "modalities": [
+     "IR"
+    ],
+    "t": 3.0
+   },
+   {
+    "labels": [
+     "solar_panel"
+    ],
+    "sites": [
+     "old",
+     "new"
+    ],
+    "modalities": [
+     "EO"
+    ],
+    "t": 3.0
+   }
+  ]
+ },
+ "size_reg": {
+  "groups": [
+   {
+    "labels": [
+     "crack"
+    ],
+    "sites": [
+     "old"
+    ],
+    "modalities": [
+     "EO"
+    ],
+    "max_short": 250,
+    "alpha": 0.75
+   }
+  ]
+ },
+ "black_fill": {
+  "groups": [
+   {
+    "sites": [
+     "old",
+     "new"
+    ],
+    "modalities": [
+     "EO"
+    ],
+    "sources": [
+     "outputs/ir/yolo_obb_test_EO.json",
+     "outputs/ir/mrcnn_eo_v1_quads_test_EO.json",
+     "outputs/ir/yolo_quads_test_EO_tiles_11l.json"
+    ]
+   },
+   {
+    "sites": [
+     "old",
+     "new"
+    ],
+    "modalities": [
+     "IR"
+    ],
+    "sources": [
+     "outputs/ir/yolo_quads_test_raw_11l.json",
+     "outputs/ir/yolo_quads_test_raw_11l_s1.json",
+     "outputs/ir/mrcnn_quads_test_IR.json"
+    ]
+   }
+  ]
+ },
+ "box_repair": {
+  "groups": [
+   {
+    "sites": [
+     "new"
+    ],
+    "modalities": [
+     "EO"
+    ],
+    "sources": [
+     "outputs/ir/yolo_obb_test_EO.json",
+     "outputs/ir/mrcnn_eo_v1_quads_test_EO.json",
+     "outputs/ir/yolo_quads_test_EO_tiles_11l.json",
+     "outputs/ir/rtdetr/eo_test.json"
+    ],
+    "min_votes": 0
+   },
+   {
+    "sites": [
+     "old"
+    ],
+    "modalities": [
+     "EO"
+    ],
+    "sources": [
+     "outputs/ir/yolo_obb_test_EO.json",
+     "outputs/ir/mrcnn_eo_v1_quads_test_EO.json",
+     "outputs/ir/yolo_quads_test_EO_tiles_11l.json",
+     "outputs/ir/rtdetr/eo_test.json"
+    ],
+    "min_votes": 2
+   },
+   {
+    "sites": [
+     "old",
+     "new"
+    ],
+    "modalities": [
+     "IR"
+    ],
+    "sources": [
+     "outputs/ir/yolo_quads_test_raw_11l.json",
+     "outputs/ir/mrcnn_quads_test_IR.json",
+     "outputs/ir/yolo_obb_test_IR.json"
+    ],
+    "min_votes": 2
+   }
+  ]
+ },
+ "frame_slant": {
+  "groups": [
+   {
+    "labels": [
+     "solar_panel"
+    ],
+    "sites": [
+     "new"
+    ],
+    "modalities": [
+     "EO"
+    ]
+   }
+  ]
+ },
+ "seam_close": {
+  "groups": [
+   {
+    "labels": [
+     "solar_panel"
+    ],
+    "sites": [
+     "new"
+    ],
+    "modalities": [
+     "EO"
+    ],
+    "alpha": 1.0,
+    "max_gap": 2.0
+   }
+  ]
+ },
+ "edge_tilt": {
+  "groups": [
+   {
+    "labels": [
+     "solar_panel"
+    ],
+    "sites": [
+     "old"
+    ],
+    "modalities": [
+     "IR"
+    ],
+    "alpha": 0.75
+   },
+   {
+    "labels": [
+     "hotspot"
+    ],
+    "sites": [
+     "old"
+    ],
+    "modalities": [
+     "IR"
+    ],
+    "alpha": 0.75
+   },
+   {
+    "labels": [
+     "solar_panel"
+    ],
+    "sites": [
+     "old"
+    ],
+    "modalities": [
+     "EO"
+    ],
+    "alpha": 1.0
+   }
+  ]
+ },
+ "dedup": {
+  "labels": [
+   "solar_panel"
+  ],
+  "min_iou": 0.5
+ },
+ "frame_size_cal": {
+  "groups": [
+   {
+    "labels": [
+     "solar_panel"
+    ],
+    "measure_labels": [
+     "solar_panel"
+    ],
+    "sites": [
+     "new"
+    ],
+    "modalities": [
+     "IR"
+    ],
+    "kappa": 0.8,
+    "min_edges": 6,
+    "unit": "array"
+   },
+   {
+    "labels": [
+     "hotspot"
+    ],
+    "measure_labels": [
+     "solar_panel"
+    ],
+    "sites": [
+     "new"
+    ],
+    "modalities": [
+     "IR"
+    ],
+    "kappa": 0.8,
+    "min_edges": 6,
+    "unit": "array"
+   },
+   {
+    "labels": [
+     "solar_panel"
+    ],
+    "measure_labels": [
+     "solar_panel"
+    ],
+    "sites": [
+     "old"
+    ],
+    "modalities": [
+     "IR"
+    ],
+    "kappa": 0.8,
+    "min_edges": 6
+   },
+   {
+    "labels": [
+     "solar_panel"
+    ],
+    "measure_labels": [
+     "solar_panel"
+    ],
+    "sites": [
+     "old"
+    ],
+    "modalities": [
+     "EO"
+    ],
+    "kappa": 0.8,
+    "min_edges": 6
+   }
+  ]
+ }
+}
