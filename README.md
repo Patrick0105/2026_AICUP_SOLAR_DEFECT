@@ -13,7 +13,8 @@
 | `outputs/final_cache.json` | 兩個 U-Net 在測試集的模組四邊形、瑕疵機率（組裝的基準，後面所有中間檔都以它的四邊形為索引） |
 | `outputs/ir/` | 最終設定用到的中間檔：各模型家族的外框配方、偵測器推論、模組分類器機率、熱斑選片清單、裂痕根因族群 |
 | `outputs/{scene_groups,folds,folds_groups}.json` | 訓練集的場景分組與交叉驗證折（避免同場景洩漏） |
-| `pseudo*/` | 自製資料：測試影像的偽標籤（YOLO 格式）與交叉擬合的分半清單，見第 6.4 節 |
+| `pseudo*/` | 自製資料：測試影像的偽標籤（YOLO 格式）與交叉擬合的分半清單，見第 6.3 節 |
+| `outputs/final_upload.json` | 最終上傳的提交檔（比對基準） |
 | `requirements.txt`、`requirements-gpu.txt` | 組裝環境、訓練／偵測器推論環境的套件版本 |
 
 模型權重與全部的中間推論檔太大，放在 GitHub Release（第 4 節）。
@@ -48,31 +49,39 @@ test_set -> 9_30_test_set                          訓練／推論腳本使用�
 
 ## 4. 權重與中間檔下載
 
-Release `v1.0`：
+Release `v1.0`（35 個檔，約 50.2 GB）：
 
-- `weights_*.tar`（24 個，共約 32 GB）：在本資料夾根目錄 `tar -xf` 即可，檔案會放到腳本預期的位置（`outputs/models/…`、`runs/<task>/outputs/yolo/runs/<run>/weights/…`、Hugging Face 格式的 `outputs/models/<name>/final/`）。每個檔案的 sha256 在 `weights_manifest.json`。
+- `weights_*.tar`（33 個，共約 48.2 GB，307 個權重檔）：在本資料夾根目錄 `tar -xf` 即可，檔案會放到腳本預期的位置（`outputs/models/…`、`runs/<task>/outputs/yolo/runs/<run>/weights/…`、Hugging Face 格式的 `outputs/models/<name>/final/`、重排器 `outputs/models/hot_rerank/`）。每個檔案的路徑與 sha256 在 `weights_manifest.json`。
 - `outputs_ir.tar.zst`（約 2.0 GB）：開發期間全部模型在測試集的推論輸出與外框配方（`outputs/ir/`，2,844 個檔），可以重跑 `scripts/outlines/` 的配方腳本。
 
 ```bash
-bash scripts/download_weights.sh          # 下載並解開全部權重
-bash scripts/download_weights.sh unet     # 只要 U-Net（組裝第 3 節不需要權重）
+bash scripts/download_weights.sh          # 下載並解開全部權重，逐檔核對 sha256
+bash scripts/download_weights.sh unet     # 只下載名稱含 unet 的檔（兩個 U-Net，第 5 節 --unet 用）；不加參數的組裝不需要權重
+bash scripts/download_weights.sh rerank   # 只下載重排器（第 6.5 節）
+bash scripts/download_weights.sh dumps    # 只下載 outputs_ir.tar.zst
 ```
 
 ## 5. 只執行推論（產生提交檔）
 
 ```bash
-bash scripts/reproduce_final.sh
+bash scripts/reproduce_final.sh                                              # 從中間檔組裝（CPU）
+PY=.venv-yolo/bin/python DEVICE=cuda:0 bash scripts/reproduce_final.sh --unet   # 先用 U-Net 權重重新推論全部測試影像
 # -> outputs/final_submission.json，最後一行印出 identical to the final upload
 ```
 
-- 讀 `outputs/final_cache.json`（U-Net 結果）與 `outputs/ir/` 的中間檔，依 `configs/final.json` 依序執行：場域判定、裂痕判定與重評、熱斑選片、拆合併框、多模型外框平均、幾何校正、根因文字，最後寫出提交檔。
-- CPU 即可，不需要權重；Intel i7-13700 約 4–10 分鐘（依機器負載）。
+| 方式 | 內容 | 實測時間 |
+|---|---|---|
+| 不加參數 | 讀 U-Net 結果 `outputs/final_cache.json` 與 `outputs/ir/` 的中間檔組裝，不需要權重 | CPU（Intel i7-13700）646 秒，記憶體峰值 11.3 GB |
+| `--unet` | 先以兩個 U-Net 權重推論 1,392 張測試影像，再組裝 | RTX 4060 Ti 1,036 秒（GPU 記憶體峰值 7.7 GB）；RTX A6000 1,458 秒 |
 
-另外兩個可驗證的步驟：
+- 兩種方式產生的 `outputs/final_submission.json` 都與最終上傳的 `outputs/final_upload.json` 逐位元相同（兩種 GPU 都實測過）；若不同，腳本會接著用 `src/compare_submission.py` 印出逐類別的差異。
+- 組裝依 `configs/final.json` 依序執行：場域判定、裂痕判定與重評、熱斑選片、拆合併框、多模型外框平均、幾何校正、根因文字，最後寫出提交檔。
+- `--unet`：`outputs/ir/` 的中間檔以 U-Net 偵測到的模組（四邊形與順序）為索引，所以重新推論的結果先在每張影像內以 IoU 一對一對應回 `outputs/final_cache.json` 的模組，再使用重新推論得到的瑕疵分數（`src/make_final.py` 的 `align_to_index`，結束時印出對應統計）。
+
+另一個可驗證的步驟：
 
 ```bash
 bash scripts/rebuild_final_recipes.sh     # 從各家族的外框檔重建兩個最終新場域 IR 外框配方，與附上的檔案逐位元相同（約 2 分鐘）
-DEVICE=cuda:0 bash scripts/reproduce_final.sh --unet   # 先用權重重跑 U-Net（見第 8 節的說明）
 ```
 
 ## 6. 從訓練到提交檔
@@ -85,7 +94,9 @@ DEVICE=cuda:0 bash scripts/reproduce_final.sh --unet   # 先用權重重跑 U-Ne
 DEVICE=cuda:0 bash scripts/train_unet_and_classifiers.sh
 ```
 
-依序執行：場景分組（近似重複影像合併為一組）與 5 折交叉驗證 → U-Net（ResNet34 編碼器，EO 保留第 1 折、IR 保留第 0 折，60 epochs）→ InfraredSolarModules 模組異常分類器（ConvNeXt-Tiny）→ 舊場域熱斑分類器（5 折）→ 第一階段組裝產生 `outputs/final_cache.json` → 模組異常機率、場域對照、模組外觀嵌入與影像內稀有度。
+依序執行：場景分組（近似重複影像合併為一組）與 5 折交叉驗證 → U-Net（ResNet34 編碼器，EO 保留第 1 折、IR 保留第 0 折，60 epochs）→ 每個 U-Net 在保留折上選內部閾值 `t_inner` → InfraredSolarModules 模組異常分類器（ConvNeXt-Tiny）→ 舊場域熱斑分類器（5 折）→ 第一階段組裝產生 `outputs/final_cache.json` → 模組異常機率、場域對照、模組外觀嵌入與影像內稀有度。
+
+`t_inner`（U-Net「內部」通道的切割門檻，決定相鄰模組怎麼分開）要依每個模型選：`src/tune_unet_threshold.py` 在保留折上掃描 0.5–0.995，取 (micro + macro) / 2 最高的值。附上的權重得到 EO 0.7、IR 0.9，就是 `configs/stage1.json` 與 `configs/final.json` 的 `unet.t_inner`；重新訓練的模型要把這兩個值改成腳本印出的值。
 
 YOLO 格式的資料集：
 
@@ -144,6 +155,20 @@ python src/merge_pseudo.py --model 11x --names a,b --tag x                      
 
 ### 6.5 熱斑與裂痕選片清單
 
+重排器（新場域熱斑標記的重新排序，報告第貳節六之（五））的 14 個成員：
+
+```bash
+P=.venv-yolo/bin/python; R="--hold -1 --dann 0 --save-dir outputs/models/hot_rerank"
+$P src/hot_rerank.py extract                                                          # 訓練集與新場域測試影像的模組裁切
+$P src/hot_rerank.py train $R --model facebook/dinov2-base  --seed 0 --tag n          # n1–n4：--seed 1–4 --tag n1–n4
+$P src/hot_rerank.py train $R --model facebook/dinov2-large --seed 0 --tag Ln         # Ln1–Ln4：--seed 1–4
+$P src/hot_rerank.py train $R --model facebook/convnextv2-large-22k-224 --lr 3e-5 --seed 0 --tag Cn
+$P src/hot_rerank.py train $R --model facebook/convnextv2-large-22k-224 --lr 3e-5 --variants 1 --seed 1 --tag Cn1   # Cn2、Cn3 同上；使用 Cn<k>s（最後三輪平均）
+$P src/hot_rerank.py score $R --model facebook/dinov2-base --tag n                    # 用 Release 的權重重新產生分數檔（不重新訓練；Cn1–Cn3 加 --variants 1 --epochs 8）
+```
+
+分數檔寫到 `outputs/ir/hot_rerank/scores_<tag>_h-1.json`，再由 `src/rerank_drop_list.py`、`src/rerank_posterior.py` 合成清單（`outputs/ir/llp_hotspot_rerank_*.json`，每個清單的 `_how` 欄位記錄成員與參數）。最終提交用的是開發期間的原始分數（在 `outputs_ir.tar.zst`）；Release 的重排器權重是以相同設定重新訓練的（原始權重當時沒有保存），差異見第 8 節。
+
 `configs/final.json` 的 `hotspot` 段落列出的清單（`outputs/ir/llp_hotspot_*.json`、`twins_*.json`、`siblings_*.json`、`old_hot_groups.json`、`band_old.json`、`crack_siblings.json`、`crack_reason_groups.json`）由下列程式產生：`src/llp_hotspot.py`（以 Public Leaderboard 上的分組量測學習每片模組的熱斑機率）、`src/module_views.py` → `src/view_share_lists.py`、`src/view_direct_lists.py`（跨視角一致性）、`src/white_dot_lists.py`、`src/pvf_healthy_lists.py`、`src/hot_rerank.py` → `src/rerank_posterior.py`、`src/old_hot_groups.py`、`src/band_modules.py`、`src/crack_sibling.py`、`src/crack_reason_groups.py`。其中以 Leaderboard 分數量測的部分需要當時的上傳檔，這些清單以固定參數的形式附在 `outputs/ir/`。
 
 ### 6.6 組裝
@@ -161,16 +186,21 @@ bash scripts/reproduce_final.sh
 
 | 項目 | 規格／時間 |
 |---|---|
-| 訓練 | NVIDIA RTX A6000 48 GB（6 vCPU、24 GB RAM）；部分模型在 RTX 4060 Ti 16 GB ×2（Intel i7-13700、125 GB RAM） |
-| 組裝（第 5 節） | CPU，約 4–10 分鐘；記憶體約 3 GB |
+| 訓練 | NVIDIA RTX A6000 48 GB（6 vCPU、24 GB RAM）為主；部分在 RTX 4060 Ti 16 GB ×2（Intel i7-13700、125 GB RAM）、RTX 3090 24 GB；一個早期模型在 RTX 5090 32 GB |
+| 組裝（第 5 節，不加參數） | CPU 646 秒；記憶體峰值 11.3 GB |
 | U-Net 推論（1,392 張，含逐張後處理） | RTX 4060 Ti 418 秒（每張 0.30 秒）；GPU 記憶體峰值 7.7 GB（nvidia-smi） |
 | D-FINE-X 推論（新場域 IR 200 張） | 1280：每張 0.12 秒、約 1.0 GB；3200：每張 0.71 秒、約 3.8 GB（RTX 4060 Ti） |
-| 單一模型訓練 | U-Net 約 1–2 小時；YOLO／RT-DETR 1.5–8 小時；D-FINE-X 4–10 小時（A6000） |
+| U-Net 訓練（60 epochs，RTX 4060 Ti） | EO 1,826 秒、IR 837 秒；GPU 記憶體峰值 3.5／3.3 GB |
+| 分類器訓練（RTX 4060 Ti） | InfraredSolarModules 448 秒、舊場域熱斑 5 折 697 秒、PVF-10 216 秒 |
+| 重排器（每個成員 8 epochs） | DINOv2-B 616–632 秒、DINOv2-L 935–1,300 秒、ConvNeXt V2-L 1,433–3,289 秒 |
+| 外框與偽標籤家族 | YOLO 每次中位數 3.5 小時；RT-DETR 2.3–8.3 小時；D-FINE-X／DEIMv2-X 4.1–10.4 小時；Mask R-CNN 每個 90–110 分鐘（A6000）；有時間紀錄的 108 次合計 487 小時 |
 
-- **亂數種子**：每個訓練腳本都有 `--seed`／`SEED`（預設 0），表格裡的多種子家族用 0–7。
-- **逐位元重現**的範圍是「中間檔 → 提交檔」與「各家族外框檔 → 最終配方」。GPU 上重跑模型推論會有浮點差異：D-FINE-X 在 RTX 4060 Ti 重跑、與當初 A6000 的推論檔相比，框的 IoU 中位數 1.0、99.96% 的框 IoU > 0.99，框數差 ±4（門檻邊緣的低信心框）。
-- 中間檔以 `outputs/final_cache.json` 裡 U-Net 四邊形的座標為索引。在 RTX 4060 Ti（torch 2.9.0+cu126）重跑 U-Net：84% 的四邊形與快取完全相同，99% 差 ≤ 1 px，約 1.3% 在門檻邊緣切得不同；座標只要有一點差異，下游清單就對不上（`--unet` 會在熱斑步驟停下），所以從權重重跑時要依第 6 節把下游中間檔全部重建。
-- 重新訓練的模型會因 cuDNN 非決定性與資料載入順序而不同；多種子家族之間的外框 IoU 約 0.98–0.99（同架構不同種子）。
+- **亂數種子**：每個訓練腳本都有 `--seed`／`SEED`（預設 0），多種子家族用 0–7。
+- **逐位元重現**的範圍是「中間檔 → 提交檔」、「U-Net 權重 → 提交檔」（`--unet`，RTX 4060 Ti 與 RTX A6000 都實測）與「各家族外框檔 → 最終配方」。
+- GPU 上重跑模型推論會有浮點差異：D-FINE-X 在 RTX 4060 Ti 重跑、與當初 A6000 的推論檔相比，框的 IoU 中位數 1.0、99.96% 的框 IoU > 0.99，框數差 ±4（門檻邊緣的低信心框）。`--unet` 重新推論的 U-Net 四邊形與快取不一定逐點相同，所以先以 IoU 對應回快取的模組索引（第 5 節）。
+- 重新訓練的模型會因 cuDNN 非決定性、資料載入順序與種子而不同：多種子外框家族之間框的 IoU 約 0.98–0.99。U-Net 以第 6.1 節的設定重新訓練（RTX 4060 Ti），在保留折上以各自選出的 `t_inner` 比較 micro F1：EO 原模型 0.952、重訓 0.952／0.951（兩個種子）；IR 原模型 0.830、重訓 0.746–0.816（三個種子；熱斑 F1 0.73 → 0.50–0.59）。IR 原模型是以開發初期的資料載入程式訓練的（之後改成先裁切再縮放、每個 worker 各自設定亂數種子），無法重現同一個亂數序列，IR 的結果也隨種子變化較大；最終提交使用 Release 中的原始權重。
+- 重排器以相同設定重新訓練：ConvNeXt V2 成員在 RTX A6000 上的分數與原本逐位元相同；DINOv2 成員與原分數的 Spearman 相關 0.59–0.77（原本不同種子之間為 0.55–0.77）。
+- 第一個 IR YOLO11x-seg 家族在租用的 RTX 5090 上訓練，權重沒有保存；Release 附以相同設定重新訓練的模型，原本的推論輸出保留在 `outputs_ir.tar.zst`。
 
 ## 9. 外部資源
 

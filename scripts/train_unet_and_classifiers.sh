@@ -14,6 +14,12 @@ $PY src/train_seg.py --modality EO --fold 1 --encoder resnet34 --batch 6 --epoch
     --wd 1e-4 --workers 4 --val-every 15 --val-limit 60 --seed 0 --no-scale-norm --tag EO_x1 --device "$DEVICE"
 $PY src/train_seg.py --modality IR --fold 0 --encoder resnet34 --batch 8 --epochs 60 --lr 3e-4 \
     --wd 1e-4 --workers 5 --val-every 10 --val-limit 60 --seed 0 --tag IR_s0 --device "$DEVICE"
+# t_inner of each U-Net on its held-out fold: the shipped weights give EO 0.7, IR 0.9 (unet.t_inner in
+# configs/stage1.json and configs/final.json); for retrained models set those two values to the printed ones
+$PY src/tune_unet_threshold.py --modality EO --fold 1 --ckpt outputs/models/EO_x1_last.pt --device "$DEVICE" \
+    --out outputs/models/EO_x1_t_inner.json
+$PY src/tune_unet_threshold.py --modality IR --fold 0 --ckpt outputs/models/IR_s0_last.pt --device "$DEVICE" \
+    --out outputs/models/IR_s0_t_inner.json
 $PY src/train_ism_cls.py --root external/InfraredSolarModules/InfraredSolarModules \
     --backbone convnext_tiny.fb_in22k_ft_in1k --epochs 30 --batch 128 --lr 2e-4 --val-frac 0.15 --seed 0 \
     --device "$DEVICE" --out outputs/models/ism_cls.pt

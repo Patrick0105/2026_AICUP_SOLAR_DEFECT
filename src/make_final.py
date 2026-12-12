@@ -48,6 +48,57 @@ def crack_scale_p90(model, gray, quads, cfg, device):
     return out
 
 
+def align_to_index(ref_quads, quads, score, stats, min_iou=0.5, min_cover=0.5):
+    """Express one image of a U-Net rerun in the module index of the reference cache.
+
+    The intermediate files in outputs/ir refer to modules by their position and corner
+    coordinates in the reference cache, and a rerun on other hardware can move a corner by a
+    pixel. Every reference module therefore takes the anomaly score of the rerun quad matched
+    to it one-to-one by IoU (>= min_iou), else of the rerun quad covering most of it
+    (>= min_cover of its area), else 0; rerun quads outside the index are not used.
+    """
+    from scipy.optimize import linear_sum_assignment
+    from shapely.geometry import Polygon
+
+    def poly(q):
+        p = Polygon(q)
+        return p if p.is_valid else p.buffer(0)
+
+    stats["index"] += len(ref_quads)
+    stats["rerun"] += len(quads)
+    out = [0.0] * len(ref_quads)
+    if not ref_quads or not quads:
+        stats["absent"] += len(ref_quads)
+        stats["outside"] += len(quads)
+        return ref_quads, out
+    pr, pn = [poly(q) for q in ref_quads], [poly(q) for q in quads]
+    inter = np.zeros((len(pr), len(pn)))
+    iou = np.zeros_like(inter)
+    for j, a in enumerate(pr):
+        for i, b in enumerate(pn):
+            if a.intersects(b):
+                inter[j, i] = a.intersection(b).area
+                iou[j, i] = inter[j, i] / max(a.area + b.area - inter[j, i], 1e-9)
+    matched = {j: i for j, i in zip(*linear_sum_assignment(-iou)) if iou[j, i] >= min_iou}
+    for j in range(len(pr)):
+        if j in matched:
+            i = matched[j]
+            out[j] = score[i]
+            dev = float(np.abs(np.asarray(ref_quads[j], float) - np.asarray(quads[i], float)).max())
+            stats["matched"] += 1
+            stats["identical"] += dev == 0
+            stats["within_1px"] += dev <= 1
+            continue
+        cover = inter[j] / max(pr[j].area, 1e-9)
+        if cover.max() >= min_cover:
+            out[j] = score[int(cover.argmax())]
+            stats["covered"] += 1
+        else:
+            stats["absent"] += 1
+    stats["outside"] += len(quads) - len(matched)
+    return ref_quads, out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/final.json")
@@ -58,11 +109,17 @@ def main():
     ap.add_argument("--cache", default=None,
                     help="JSON of per-image U-Net quads/scores and crack-scale p90; written on the "
                          "first run, read afterwards so rule changes need no GPU")
+    ap.add_argument("--ref-cache", default=None,
+                    help="with a U-Net rerun (no existing --cache file): express the rerun in the module "
+                         "index of this cache, which the intermediate files in outputs/ir are keyed by")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     cfg = json.load(open(args.config, encoding="utf-8"))
     cache = json.load(open(args.cache)) if args.cache and os.path.exists(args.cache) else None
     new_cache = {}
+    ref = json.load(open(args.ref_cache)) if args.ref_cache and not cache else None
+    align_stats = dict.fromkeys(("index", "rerun", "matched", "identical", "within_1px", "covered", "absent",
+                                 "outside"), 0)
 
     keys = [r["filename"] for r in csv.DictReader(open(args.test_images, encoding="utf-8"))]
     path = lambda k: os.path.join(args.test_root, k.split("/", 1)[1] if k.startswith("test/") else k)
@@ -102,6 +159,8 @@ def main():
             objs = unet_pass(models[mod], gray, mod, cfg, args.device) if gray is not None else []
             quads = [o["points"] for o in objs]
             score = [o["anom_score"] for o in objs]
+            if ref is not None:
+                quads, score = align_to_index(ref[k]["quads"], quads, score, align_stats)
             p90 = None
             if mod == "EO" and quads:
                 p90 = crack_scale_p90(models["EO"][0], gray, quads, cfg, args.device)
@@ -962,6 +1021,12 @@ def main():
             sub[k] = kept
         print(f"dedup {'+'.join(dd['labels'])}: {dropped} near-identical boxes dropped (IoU >= {dd['min_iou']})")
 
+    if ref is not None:
+        st = align_stats
+        print(f"U-Net rerun in the module index of {args.ref_cache}: {st['matched']} of {st['index']} modules matched "
+              f"one-to-one (IoU >= 0.5; corners identical {st['identical']}, within 1 px {st['within_1px']}), "
+              f"{st['covered']} covered by a differently cut quad, {st['absent']} not found (score 0); "
+              f"{st['outside']} of {st['rerun']} rerun quads outside the index")
     if args.cache and not cache:
         json.dump(new_cache, open(args.cache, "w"))
         print("cache ->", args.cache)

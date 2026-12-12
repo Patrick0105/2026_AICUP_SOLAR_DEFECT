@@ -206,6 +206,50 @@ def score(net, X, Mt, device, bs=128, tta=2):
     return np.concatenate(out)
 
 
+def weights_path(a, suffix):
+    return os.path.join(a.save_dir, f"{a.tag}_h{a.hold}{suffix}.pt")
+
+
+def save_weights(net, a, suffix):
+    import torch
+    os.makedirs(a.save_dir, exist_ok=True)
+    torch.save({k: v.detach().cpu() for k, v in net.state_dict().items()}, weights_path(a, suffix))
+    print(f"weights -> {weights_path(a, suffix)}", flush=True)
+
+
+def how(a):
+    return (f"src/hot_rerank.py train hold {a.hold} model {a.model} epochs {a.epochs} steps {a.steps} bs {a.bs} "
+            f"lr {a.lr} dann {a.dann} dom_ln {a.dom_ln} seed {a.seed}"
+            + (f" newneg {a.newneg} x{a.newneg_k}" if a.newneg else "") + (f" crops {a.crops}" if a.crops else "")
+            + (f" rgb-lut {a.rgb_lut} test-crops {a.test_crops}" if a.rgb_lut else ""))
+
+
+def score_saved(a):
+    """Score files of a trained member from its saved weights (the files train writes, without retraining)."""
+    import torch
+    global LUT
+    if a.rgb_lut:
+        LUT = np.float32(json.load(open(a.rgb_lut))["rgb"])
+    T = np.load(os.path.join(a.work, f"crops_test{a.test_crops or a.crops}.npz"), allow_pickle=True)
+    XT, MT = T["x"], T["meta"]
+    net = build(a.model, a.device, a.dom_ln)
+
+    def scores_of(suffix, tta):
+        net.load_state_dict(torch.load(weights_path(a, suffix), map_location=a.device))
+        return score(net, XT, MT, a.device, tta=tta)
+
+    files = [("", scores_of("", 2), "")]
+    if a.variants:
+        snaps = [scores_of(f"_ep{e}", 4) for e in (a.epochs - 2, a.epochs - 1)] + [scores_of("", 4)]
+        files += [("v", snaps[-1], " | four-way flip TTA"), ("s", np.mean(snaps, 0), " | four-way flip TTA, mean of the last three epochs")]
+    os.makedirs(a.out_dir, exist_ok=True)
+    for suf, sv, note in files:
+        o = {"_how": how(a) + note + " | scored from saved weights", "hold": a.hold,
+             "test": [[k, int(i), float(x)] for (k, i), x in zip(T["ref"], sv)]}
+        json.dump(o, open(os.path.join(a.out_dir, f"scores_{a.tag}{suf}_h{a.hold}.json"), "w"))
+        print(f"-> {a.out_dir}/scores_{a.tag}{suf}_h{a.hold}.json", flush=True)
+
+
 def train(a):
     import torch
     import torch.nn.functional as Fn
@@ -270,11 +314,11 @@ def train(a):
         print(msg, flush=True)
         if a.variants and ep >= a.epochs - 3:
             snaps.append(score(net, XT, MT, a.device, tta=4))
-    out = {"_how": f"src/hot_rerank.py train hold {a.hold} model {a.model} epochs {a.epochs} steps {a.steps} bs {a.bs} "
-                   f"lr {a.lr} dann {a.dann} dom_ln {a.dom_ln} seed {a.seed}"
-                   + (f" newneg {a.newneg} x{a.newneg_k}" if a.newneg else "") + (f" crops {a.crops}" if a.crops else "")
-                   + (f" rgb-lut {a.rgb_lut} test-crops {a.test_crops}" if a.rgb_lut else ""),
-           "hold": a.hold}
+            if a.save_dir and ep < a.epochs - 1:
+                save_weights(net, a, f"_ep{ep + 1}")
+    if a.save_dir:
+        save_weights(net, a, "")
+    out = {"_how": how(a), "hold": a.hold}
     if a.hold >= 0:
         h = np.where((g == a.hold) & (v == 0))[0]
         out["heldout_auc"] = roc_auc(y[h], score(net, X[h], Mt[h], a.device))
@@ -349,7 +393,7 @@ def evaluate(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["extract", "train", "eval"])
+    ap.add_argument("cmd", choices=["extract", "train", "score", "eval"])
     ap.add_argument("--root", default="9_16_train_set/train")
     ap.add_argument("--folds", default="outputs/folds_groups.json")
     ap.add_argument("--modules", default="outputs/ir/hot_cls_test.json")
@@ -384,8 +428,10 @@ def main():
     ap.add_argument("--submission", default="outputs/BEST_submission.json")
     ap.add_argument("--variants", type=int, default=0, help="1: also write <tag>v (four-way flip TTA) and <tag>s "
                     "(its mean over the last three epochs) score files; the <tag> file stays the two-way last epoch")
+    ap.add_argument("--save-dir", default="", help="train: save the trained weights here (<tag>_h<hold>.pt, with "
+                    "--variants also _ep<n>.pt of the two epochs before); score: read them from here")
     a = ap.parse_args()
-    {"extract": extract, "train": train, "eval": evaluate}[a.cmd](a)
+    {"extract": extract, "train": train, "score": score_saved, "eval": evaluate}[a.cmd](a)
 
 
 if __name__ == "__main__":
