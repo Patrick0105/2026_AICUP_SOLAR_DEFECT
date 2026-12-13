@@ -186,7 +186,7 @@ bash scripts/reproduce_final.sh
 
 | 項目 | 規格／時間 |
 |---|---|
-| 訓練 | NVIDIA RTX A6000 48 GB（6 vCPU、24 GB RAM）為主；部分在 RTX 4060 Ti 16 GB ×2（Intel i7-13700、125 GB RAM）、RTX 3090 24 GB；一個早期模型在 RTX 5090 32 GB |
+| 訓練 | NVIDIA RTX A6000 48 GB（6 vCPU、24 GB RAM）為主；部分在 RTX 4060 Ti 16 GB ×2（Intel i7-13700、125 GB RAM）、RTX 3090 24 GB；兩個早期模型在雲端租用的 RTX 5090 32 GB（24 vCPU，53／117 GB RAM） |
 | 組裝（第 5 節，不加參數） | CPU 646 秒；記憶體峰值 11.3 GB |
 | U-Net 推論（1,392 張，含逐張後處理） | RTX 4060 Ti 418 秒（每張 0.30 秒）；GPU 記憶體峰值 7.7 GB（nvidia-smi） |
 | D-FINE-X 推論（新場域 IR 200 張） | 1280：每張 0.12 秒、約 1.0 GB；3200：每張 0.71 秒、約 3.8 GB（RTX 4060 Ti） |
@@ -196,11 +196,12 @@ bash scripts/reproduce_final.sh
 | 外框與偽標籤家族 | YOLO 每次中位數 3.5 小時；RT-DETR 2.3–8.3 小時；D-FINE-X／DEIMv2-X 4.1–10.4 小時；Mask R-CNN 每個 90–110 分鐘（A6000）；有時間紀錄的 108 次合計 487 小時 |
 
 - **亂數種子**：每個訓練腳本都有 `--seed`／`SEED`（預設 0），多種子家族用 0–7。
+- **框架版本**：9–10 月的訓練（RTX 4060 Ti 與雲端 RTX 5090，含兩個 U-Net）用 PyTorch 2.11.0+cu128、torchvision 0.26.0；RTX A6000 容器在 11/18 以前用 NGC PyTorch 25.10 內建的 PyTorch 2.9.0a0（CUDA 13.0），之後與本資料夾的 `requirements-gpu.txt`（PyTorch 2.9.0+cu126）相同。推論與組裝的逐位元重建以本資料夾的環境驗證。
 - **逐位元重現**的範圍是「中間檔 → 提交檔」、「U-Net 權重 → 提交檔」（`--unet`，RTX 4060 Ti 與 RTX A6000 都實測）與「各家族外框檔 → 最終配方」。
 - GPU 上重跑模型推論會有浮點差異：D-FINE-X 在 RTX 4060 Ti 重跑、與當初 A6000 的推論檔相比，框的 IoU 中位數 1.0、99.96% 的框 IoU > 0.99，框數差 ±4（門檻邊緣的低信心框）。`--unet` 重新推論的 U-Net 四邊形與快取不一定逐點相同，所以先以 IoU 對應回快取的模組索引（第 5 節）。
 - 重新訓練的模型會因 cuDNN 非決定性、資料載入順序與種子而不同：多種子外框家族之間框的 IoU 約 0.98–0.99。U-Net 以第 6.1 節的設定重新訓練（RTX 4060 Ti），在保留折上以各自選出的 `t_inner` 比較 micro F1：EO 原模型 0.952、重訓 0.952／0.951（兩個種子）；IR 原模型 0.830、重訓 0.746–0.816（三個種子；熱斑 F1 0.73 → 0.50–0.59）。IR 原模型是以開發初期的資料載入程式訓練的（之後改成先裁切再縮放、每個 worker 各自設定亂數種子），無法重現同一個亂數序列，IR 的結果也隨種子變化較大；最終提交使用 Release 中的原始權重。
 - 重排器以相同設定重新訓練：ConvNeXt V2 成員在 RTX A6000 上的分數與原本逐位元相同；DINOv2 成員與原分數的 Spearman 相關 0.59–0.77（原本不同種子之間為 0.55–0.77）。
-- 第一個 IR YOLO11x-seg 家族在租用的 RTX 5090 上訓練，權重沒有保存；Release 附以相同設定重新訓練的模型，原本的推論輸出保留在 `outputs_ir.tar.zst`。
+- 最早的 IR YOLO11x-seg 與 Mask R-CNN v2 各一個在租用的 RTX 5090 上訓練，權重沒有保存；Release 附以相同設定重新訓練的模型（`runs/segment/outputs/yolo/runs/IR_11x_plain_s0/`、`outputs/models/mrcnn_v2_r1_full.pt`），最終提交使用的原本推論輸出保留在 `outputs_ir.tar.zst`（`yolo_quads_test_raw_11x.json`、`mrcnn_quads_test_IR.json`；後者也在 `outputs/ir/`）。
 
 ## 9. 外部資源
 
