@@ -73,7 +73,7 @@ PY=.venv-yolo/bin/python DEVICE=cuda:0 bash scripts/reproduce_final.sh --unet   
 | 方式 | 內容 | 實測時間 |
 |---|---|---|
 | 不加參數 | 讀 U-Net 結果 `outputs/final_cache.json` 與 `outputs/ir/` 的中間檔組裝，不需要權重 | CPU（Intel i7-13700）約 635 秒，最大常駐記憶體 6.6 GiB |
-| `--unet` | 先以兩個 U-Net 權重推論 1,392 張測試影像，再組裝 | RTX 4060 Ti 1,036 秒（GPU 記憶體峰值 7.7 GB）；RTX A6000 1,458 秒 |
+| `--unet` | 先以兩個 U-Net 權重推論 1,392 張測試影像，再組裝 | RTX 4060 Ti 1,036–1,053 秒（GPU 記憶體峰值 7.7 GB）；RTX A6000 1,458 秒 |
 
 - 兩種方式產生的 `outputs/final_submission.json` 都與最終上傳的 `outputs/final_upload.json` 逐位元相同（兩種 GPU 都實測過）；若不同，腳本會接著用 `src/compare_submission.py` 印出逐類別的差異。
 - 組裝依 `configs/final.json` 依序執行：場域判定、裂痕判定與重評、熱斑選片、拆合併框、多模型外框平均、幾何校正、根因文字，最後寫出提交檔。
