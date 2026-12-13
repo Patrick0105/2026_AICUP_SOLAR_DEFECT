@@ -16,6 +16,7 @@
 | `pseudo*/` | 自製資料：測試影像的偽標籤（YOLO 格式）與交叉擬合的分半清單，見第 6.3 節 |
 | `outputs/final_upload.json` | 最終上傳的提交檔（比對基準） |
 | `requirements.txt`、`requirements-gpu.txt` | 組裝環境、訓練／偵測器推論環境的套件版本 |
+| `colab_reproduce.ipynb` | Google Colab 筆記本：建立相同的環境並重現最終提交檔（第 5 節） |
 
 模型權重與全部的中間推論檔太大，放在 GitHub Release（第 4 節）。
 
@@ -71,12 +72,14 @@ PY=.venv-yolo/bin/python DEVICE=cuda:0 bash scripts/reproduce_final.sh --unet   
 
 | 方式 | 內容 | 實測時間 |
 |---|---|---|
-| 不加參數 | 讀 U-Net 結果 `outputs/final_cache.json` 與 `outputs/ir/` 的中間檔組裝，不需要權重 | CPU（Intel i7-13700）646 秒，記憶體峰值 11.3 GB |
+| 不加參數 | 讀 U-Net 結果 `outputs/final_cache.json` 與 `outputs/ir/` 的中間檔組裝，不需要權重 | CPU（Intel i7-13700）約 635 秒，最大常駐記憶體 6.6 GiB |
 | `--unet` | 先以兩個 U-Net 權重推論 1,392 張測試影像，再組裝 | RTX 4060 Ti 1,036 秒（GPU 記憶體峰值 7.7 GB）；RTX A6000 1,458 秒 |
 
 - 兩種方式產生的 `outputs/final_submission.json` 都與最終上傳的 `outputs/final_upload.json` 逐位元相同（兩種 GPU 都實測過）；若不同，腳本會接著用 `src/compare_submission.py` 印出逐類別的差異。
 - 組裝依 `configs/final.json` 依序執行：場域判定、裂痕判定與重評、熱斑選片、拆合併框、多模型外框平均、幾何校正、根因文字，最後寫出提交檔。
 - `--unet`：`outputs/ir/` 的中間檔以 U-Net 偵測到的模組（四邊形與順序）為索引，所以重新推論的結果先在每張影像內以 IoU 一對一對應回 `outputs/final_cache.json` 的模組，再使用重新推論得到的瑕疵分數（`src/make_final.py` 的 `align_to_index`，結束時印出對應統計）。
+
+**Google Colab**：`colab_reproduce.ipynb` 在 Colab 的 CPU 執行階段以 `uv` 建立 Python 3.12.3 與 `requirements.txt` 的套件版本（不更動 Colab 內建的環境），放入主辦單位的測試集後執行 `scripts/reproduce_final.sh`。組裝的最大常駐記憶體 6.6 GiB，低於 Colab 免費版的約 12.7 GB；同一組安裝指令建立的環境在 12 GiB 記憶體上限下實測，輸出與最終上傳逐位元相同。筆記本另有選用的 GPU 段落（`--unet`）。
 
 另一個可驗證的步驟：
 
@@ -187,7 +190,7 @@ bash scripts/reproduce_final.sh
 | 項目 | 規格／時間 |
 |---|---|
 | 訓練 | NVIDIA RTX A6000 48 GB（6 vCPU、24 GB RAM）為主；部分在 RTX 4060 Ti 16 GB ×2（Intel i7-13700、125 GB RAM）、RTX 3090 24 GB；兩個早期模型在雲端租用的 RTX 5090 32 GB（24 vCPU，53／117 GB RAM） |
-| 組裝（第 5 節，不加參數） | CPU 646 秒；記憶體峰值 11.3 GB |
+| 組裝（第 5 節，不加參數） | CPU 約 635 秒；最大常駐記憶體 6.6 GiB（12 GiB 記憶體上限下實測） |
 | U-Net 推論（1,392 張，含逐張後處理） | RTX 4060 Ti 418 秒（每張 0.30 秒）；GPU 記憶體峰值 7.7 GB（nvidia-smi） |
 | D-FINE-X 推論（新場域 IR 200 張） | 1280：每張 0.12 秒、約 1.0 GB；3200：每張 0.71 秒、約 3.8 GB（RTX 4060 Ti） |
 | U-Net 訓練（60 epochs，RTX 4060 Ti） | EO 1,826 秒、IR 837 秒；GPU 記憶體峰值 3.5／3.3 GB |
@@ -196,7 +199,7 @@ bash scripts/reproduce_final.sh
 | 外框與偽標籤家族 | YOLO 每次中位數 3.5 小時；RT-DETR 2.3–8.3 小時；D-FINE-X／DEIMv2-X 4.1–10.4 小時；Mask R-CNN 每個 90–110 分鐘（A6000）；有時間紀錄的 108 次合計 487 小時 |
 
 - **亂數種子**：每個訓練腳本都有 `--seed`／`SEED`（預設 0），多種子家族用 0–7。
-- **框架版本**：9–10 月的訓練（RTX 4060 Ti 與雲端 RTX 5090，含兩個 U-Net）用 PyTorch 2.11.0+cu128、torchvision 0.26.0；RTX A6000 容器在 11/18 以前用 NGC PyTorch 25.10 內建的 PyTorch 2.9.0a0（CUDA 13.0），之後與本資料夾的 `requirements-gpu.txt`（PyTorch 2.9.0+cu126）相同。推論與組裝的逐位元重建以本資料夾的環境驗證。
+- **框架版本**：9–10 月的訓練（RTX 4060 Ti 與雲端 RTX 5090，含兩個 U-Net）用 PyTorch 2.11.0+cu128、torchvision 0.26.0（雲端 RTX 5090 上是租用映像內建的 Python 3.10.12，其餘都是 Python 3.12.3）；RTX A6000 容器在 11/18 以前用 NGC PyTorch 25.10 內建的 PyTorch 2.9.0a0（CUDA 13.0），之後與本資料夾的 `requirements-gpu.txt`（PyTorch 2.9.0+cu126）相同。推論與組裝的逐位元重建以本資料夾的環境驗證。
 - **逐位元重現**的範圍是「中間檔 → 提交檔」、「U-Net 權重 → 提交檔」（`--unet`，RTX 4060 Ti 與 RTX A6000 都實測）與「各家族外框檔 → 最終配方」。
 - GPU 上重跑模型推論會有浮點差異：D-FINE-X 在 RTX 4060 Ti 重跑、與當初 A6000 的推論檔相比，框的 IoU 中位數 1.0、99.96% 的框 IoU > 0.99，框數差 ±4（門檻邊緣的低信心框）。`--unet` 重新推論的 U-Net 四邊形與快取不一定逐點相同，所以先以 IoU 對應回快取的模組索引（第 5 節）。
 - 重新訓練的模型會因 cuDNN 非決定性、資料載入順序與種子而不同：多種子外框家族之間框的 IoU 約 0.98–0.99。U-Net 以第 6.1 節的設定重新訓練（RTX 4060 Ti），在保留折上以各自選出的 `t_inner` 比較 micro F1：EO 原模型 0.952、重訓 0.952／0.951（兩個種子）；IR 原模型 0.830、重訓 0.746–0.816（三個種子；熱斑 F1 0.73 → 0.50–0.59）。IR 原模型是以開發初期的資料載入程式訓練的（之後改成先裁切再縮放、每個 worker 各自設定亂數種子），無法重現同一個亂數序列，IR 的結果也隨種子變化較大；最終提交使用 Release 中的原始權重。

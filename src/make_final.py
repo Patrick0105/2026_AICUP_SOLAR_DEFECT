@@ -6,6 +6,7 @@ import csv
 import json
 import os
 import sys
+from collections.abc import Mapping
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -816,17 +817,32 @@ def main():
             print(f"frame_slant {'+'.join(g['labels'])} {'+'.join(g['sites'])} {'+'.join(g['modalities'])}: {len(lean)} arrays in {frames} "
                   f"frames lean, median {np.degrees(m[0]):.2f} and {np.degrees(m[1]):.2f} deg")
 
+    class FrameLum(Mapping):
+        """Frame luminance (max over B, G, R as float32), read from disk on access; only the last frame is kept in memory."""
+
+        def __init__(self, keys):
+            self.ks = list(keys)
+            self.last = (None, None)
+
+        def __getitem__(self, k):
+            if self.last[0] != k:
+                self.last = (k, cv2.imread(os.path.join(args.test_root, os.path.relpath(k, "test"))).max(axis=2).astype(np.float32))
+            return self.last[1]
+
+        def __iter__(self):
+            return iter(self.ks)
+
+        def __len__(self):
+            return len(self.ks)
+
     def run_frame_size_cal(groups, where):
         from frame_size_cal import calibrate
-        frames_mx, pending = {}, []
+        pending = []
         for g in groups:
             keys = [k for k in sub if site[stem(k)] in g["sites"] and ("EO" if "/EO/" in k else "IR") in g["modalities"]]
-            for k in keys:
-                if k not in frames_mx:
-                    frames_mx[k] = cv2.imread(os.path.join(args.test_root, os.path.relpath(k, "test"))).max(axis=2).astype(np.float32)
             meas = {k: [o["points"] for o in sub[k] if o["label"] in g["measure_labels"] and len(o["points"]) == 4] for k in keys}
             idx = {k: [i for i, o in enumerate(sub[k]) if o["label"] in g["labels"] and len(o["points"]) == 4] for k in keys}
-            moved, st = calibrate({k: frames_mx[k] for k in keys}, meas, {k: [sub[k][i]["points"] for i in idx[k]] for k in keys},
+            moved, st = calibrate(FrameLum(keys), meas, {k: [sub[k][i]["points"] for i in idx[k]] for k in keys},
                                   kappa=g.get("kappa", 0.8), min_edges=g.get("min_edges", 6), unit=g.get("unit", "frame"),
                                   skip_black=g.get("skip_black", False))
             pending.append((idx, moved))
@@ -883,6 +899,7 @@ def main():
             print(f"edge_snap {'+'.join(g['labels'])} {'+'.join(g['sites'])} {'+'.join(g['modalities'])}: {len(sh)} outer "
                   f"edges, offsets " + " ".join(f"{sd} {v:+.3f}" for sd, v in sorted(off.items())) +
                   f", alpha {g['alpha']}: {moved} of {len(members)} boxes refitted")
+        del frames_img  # several GB of float32 frames; not used after this step
 
     et = cfg.get("edge_tilt")
     if et:
